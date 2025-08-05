@@ -1,0 +1,33 @@
+from openpyxl import load_workbook, Workbook
+from openpyxl.chart import BarChart, Reference
+from collections import Counter
+
+# File paths
+input_file1 = 'PACCARMX.xlsx'      # Inbounding RA's we are checking
+input_file2 = 'Checker.xlsx'     # Sharepoint Excel file to check if RA's Exist there.
+# Load the input workbook and active worksheet
+wb_input1 = load_workbook(filename=input_file1)
+ws_input1 = wb_input1.active
+wb_input2 = load_workbook(filename=input_file2)
+ws_input2 = wb_input2.active
+
+# Define columns
+check_column = 'E'     # Column to check for RA Number
+incoming_column = 'A'  # Column to compare RA numbers
+
+# Collect fallback values
+fallback_values = []
+
+for row in range(2, ws_input1.max_row + 1):
+    incoming_val = ws_input1[f'{incoming_column}{row}'].value.strip()  #Find value in PACCAR sheet
+    for row in range(2, ws_input2.max_row + 1):
+        check_val = ws_input2[f'{check_column}{row}'].value  #Find Value in Sharepoint Sheet
+        if check_val != None:
+            check_val = check_val.strip()
+        if check_val == incoming_val:
+            fallback_values.append(str(incoming_val))   #Checks if they are equal
+
+if len(fallback_values) > 0:
+    print(f"Multiple RA's: {fallback_values}")
+else:
+    print("No issues found")
